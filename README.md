@@ -7,7 +7,7 @@ An end-to-end machine learning project that analyzes historical Titanic passenge
 | Step | Notebook | What It Does |
 | ----- | ----- | ----- |
 | **1** | `_EDA_&_Feature_Selection.ipynb` | Cleans data, imputes missing ages, engineers `FamilySize`, and explores survival patterns. |
-| **2** | `Model_training_and_its_performance_Evaluation.ipynb` | Trains a Random Forest model (stratified 85/15 split), evaluates metrics, plots feature importance, and exports `.pkl` artifacts. |
+| **2** | `Model_training_and_its_performance_Evaluation.ipynb` | Trains a Random Forest model (stratified 85/15 split), tunes threshold via CV, evaluates metrics, and exports `.pkl` artifacts. |
 | **3** | `Titanic_Survival_Prediction_Form_.ipynb` | Loads the saved model from GitHub and launches an interactive Gradio survival prediction form. |
 
 *(A single combined notebook, `Titanic_Survival_Prediction_Complete.ipynb`, is also included for running all steps end-to-end.)*
@@ -25,21 +25,21 @@ Using the Titanic dataset (`891` passengers), missing `Age` values (`177`) were 
 
 ## Step 2: Model Training & Evaluation
 
-A `RandomForestClassifier` (`n_estimators=150`, `max_depth=6`, `random_state=42`) was trained on a **stratified 85% train / 15% test** split (`134` test passengers, with missing `Age` imputed using training-set medians only) and saved as `titanic_model.pkl` and `model_columns.pkl`.
+A `RandomForestClassifier` (`n_estimators=150`, `max_depth=6`, `random_state=42`) was trained on a **stratified 85% train / 15% test** split (`134` test passengers, with missing `Age` imputed using training-set medians only). The decision threshold was tuned to **`0.40`** (maximizing F1 via `cross_val_predict` on training data only, vs. the `0.50` default) and saved as `titanic_model.pkl` and `model_columns.pkl`.
 
-| Metric | Score |
+| Metric | Score (`t = 0.40`) |
 | ----- | ----- |
-| **Test Accuracy** | `77.61%` |
-| **Precision** | `74.42%` |
-| **Recall** | `62.75%` |
-| **F1-Score** | `68.09%` |
+| **Test Accuracy** | `79.10%` |
+| **Precision** | `70.18%` |
+| **Recall** | `78.43%` |
+| **F1-Score** | `74.07%` |
 | **5-Fold Cross-Validation Accuracy (`cv=5`)** | `82.38% (± 1.44%)` |
 
 **Feature Importance (Random Forest):**
 
 `Sex` (43.08%) · `Fare` (19.03%) · `Age` (12.79%) · `Pclass` (11.76%) · `FamilySize` (7.37%) · `SibSp` (3.26%) · `Parch` (2.72%)
 
-> **Limitations:** Dropping `Cabin` (~77% missing) removes exact deck proximity, static records miss real-time evacuation events, and median age imputation smooths individual differences. The 5-fold CV score (`82.38% ± 1.44%`) gives a more reliable measure of overall performance than a single 134-passenger test split.
+> **Limitations:** Dropping `Cabin` (~77% missing) removes exact deck proximity, static records miss real-time evacuation events, and median age imputation smooths individual differences (`17` false positives, `11` false negatives on the test set). The 5-fold CV score (`82.38% ± 1.44%`) gives a more reliable measure of overall performance than a single 134-passenger test split.
 
 ## Step 3: Interactive Prediction App
 
@@ -49,4 +49,4 @@ The final notebook fetches the trained model files directly from GitHub and laun
 
 Clone the repo and install packages: `git clone https://github.com/sahil6204/Titanic-Survival-Prediction.git && pip install pandas matplotlib scikit-learn joblib gradio`
 
-Run the notebooks in order: **Step 1 → Step 2 → Step 3** (or open `Titanic_Survival_Prediction_Complete.ipynb` or run directly in **Google Colab**).
+Run the notebooks in order: **Step 1 → Step 2 → Step 3** (or open `Titanic_Survival_Prediction_Complete.ipynb` — or run directly in **Google Colab**).
